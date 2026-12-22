@@ -1,11 +1,22 @@
-import type { AccentId, AppSettings, AudioQuality } from './types'
+import type { AccentId, AppSettings, AudioQuality, SeekBarStyle } from './types'
 
-export const ACCENT_IDS = ['violet', 'iris', 'orchid', 'cyan', 'coral', 'amber'] as const
+export const ACCENT_IDS = [
+  'red',
+  'violet',
+  'iris',
+  'orchid',
+  'cyan',
+  'coral',
+  'amber',
+  'gray'
+] as const
 export const AUDIO_QUALITIES = ['best', 'data-saver'] as const
+export const SEEK_BAR_STYLES = ['minimal', 'neon', 'wave'] as const
 
 export const DEFAULT_SETTINGS: AppSettings = {
   audioQuality: 'best',
-  accent: 'violet',
+  accent: 'red',
+  seekBarStyle: 'minimal',
   customCss: '',
   closeToTray: false,
   launchAtStartup: false,
@@ -18,4 +29,14 @@ export function isAccentId(value: unknown): value is AccentId {
 
 export function isAudioQuality(value: unknown): value is AudioQuality {
   return typeof value === 'string' && (AUDIO_QUALITIES as readonly string[]).includes(value)
+}
+
+export function isSeekBarStyle(value: unknown): value is SeekBarStyle {
+  return typeof value === 'string' && (SEEK_BAR_STYLES as readonly string[]).includes(value)
+}
+
+/** Maps the old `snake` and retired `subwoofer` styles to Wave. */
+export function parseSeekBarStyle(value: unknown): SeekBarStyle | null {
+  if (value === 'snake' || value === 'subwoofer') return 'wave'
+  return isSeekBarStyle(value) ? value : null
 }

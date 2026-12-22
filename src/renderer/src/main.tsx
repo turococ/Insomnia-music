@@ -15,7 +15,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <SettingsProvider>
         <AuthProvider>
-          <HashRouter>
+          <HashRouter useTransitions={false}>
             <App />
           </HashRouter>
         </AuthProvider>

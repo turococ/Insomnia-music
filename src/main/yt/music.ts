@@ -1920,7 +1920,7 @@ class MusicService {
           isLive: Boolean(info.basic_info.is_live)
         }
 
-        this.sourceCache.set(videoId, {
+        this.sourceCache.set(`${videoId}:${quality}`, {
           source,
           expiresAt: Math.min(expiresAt, Date.now() + STREAM_TTL_MS)
         })

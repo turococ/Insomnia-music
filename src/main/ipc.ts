@@ -247,6 +247,11 @@ export function registerIpc(): void {
     }
   })
 
+  ipcMain.handle(IPC.playbackPrefetch, async (_event, videoId: unknown) => {
+    const id = requireString(videoId, 'video id', 200)
+    await mediaProxy.prefetch(id)
+  })
+
   ipcMain.handle(IPC.settingsGet, () => getSettings())
 
   ipcMain.handle(IPC.settingsUpdate, (_event, patch: unknown) => {

@@ -145,7 +145,9 @@ export function LikedSongsLibrary(): React.JSX.Element {
     return (
       <div className="rounded-3xl border border-line bg-surface p-8 text-center">
         <Heart className="mx-auto size-7 text-accent" />
-        <h2 className="mt-4 text-base font-semibold">Could not load your liked songs</h2>
+        <h2 className="mt-4 font-display text-[16px] font-bold tracking-[-0.01em]">
+          Could not load your liked songs
+        </h2>
         <p className="mx-auto mt-2 max-w-sm text-[12px] leading-relaxed text-muted">
           YouTube Music did not return the Liked Music playlist. Check your connection and try
           again.
@@ -200,11 +202,11 @@ export function LikedSongsLibrary(): React.JSX.Element {
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+            <div className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
               <Heart className="size-3 fill-current" />
               Liked music
             </div>
-            <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.03em] text-ink">
+            <h2 className="mt-2 font-display text-[26px] font-bold tracking-[-0.03em] text-ink">
               {data.title || 'Liked songs'}
             </h2>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-faint">

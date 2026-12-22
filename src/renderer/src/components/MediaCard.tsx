@@ -34,7 +34,7 @@ export function MediaCard({ item, onSelect }: MediaCardProps): React.JSX.Element
       <div
         className={cn(
           'relative aspect-square overflow-hidden border border-line/50 bg-surface-2 shadow-md shadow-black/15 transition duration-300 group-hover:-translate-y-0.5 group-hover:border-line group-hover:shadow-lg group-hover:shadow-black/25',
-          item.kind === 'artist' ? 'rounded-full' : 'rounded-xl'
+          item.kind === 'artist' ? 'rounded-full' : 'rounded-lg'
         )}
       >
         {cover ? (
@@ -69,7 +69,7 @@ export function MediaCard({ item, onSelect }: MediaCardProps): React.JSX.Element
         {playable && (
           <span
             className={cn(
-              'absolute bottom-2.5 right-2.5 grid size-10 place-items-center rounded-full bg-accent text-accent-ink shadow-xl shadow-black/40 transition duration-200',
+              'absolute bottom-2.5 right-2.5 grid size-10 place-items-center rounded-xl bg-accent text-accent-ink shadow-xl shadow-black/40 transition duration-200',
               active
                 ? 'translate-y-0 opacity-100'
                 : 'translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'

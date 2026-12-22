@@ -68,11 +68,11 @@ function SignedOutLibrary({
   return (
     <div className="space-y-8 p-8">
       <div>
-        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+        <div className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
           <Sparkles className="size-3" />
           Collection
         </div>
-        <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.03em]">Your library</h1>
+        <h1 className="mt-2 font-display text-[30px] font-bold tracking-[-0.02em]">Your library</h1>
         <p className="mt-1 text-[12px] text-faint">
           Connect YouTube Music to bring your saved music into Insomnia.
         </p>
@@ -103,7 +103,7 @@ function SignedOutLibrary({
             <div className="grid size-10 place-items-center rounded-xl bg-accent/10 text-accent">
               <Icon className="size-5" />
             </div>
-            <h2 className="mt-4 text-[14px] font-semibold">{title}</h2>
+            <h2 className="mt-4 font-display text-[14px] font-bold tracking-[-0.01em]">{title}</h2>
             <p className="mt-1 text-[11px] leading-relaxed text-faint">{subtitle}</p>
           </div>
         ))}
@@ -111,7 +111,9 @@ function SignedOutLibrary({
 
       <div className="rounded-3xl border border-dashed border-line p-10 text-center">
         <Library className="mx-auto size-7 text-faint" />
-        <h2 className="mt-4 text-base font-semibold">Your music, in one place</h2>
+        <h2 className="mt-4 font-display text-[16px] font-bold tracking-[-0.01em]">
+          Your music, in one place
+        </h2>
         <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted">
           Sign-in happens in a secure Insomnia window. Your password stays with Google; only the
           YouTube Music session is stored on this device.
@@ -177,11 +179,11 @@ export function LibraryPage(): React.JSX.Element {
     <div className="space-y-7 p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <div className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
             <Sparkles className="size-3" />
             Collection
           </div>
-          <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.03em]">Your library</h1>
+          <h1 className="mt-2 font-display text-[30px] font-bold tracking-[-0.02em]">Your library</h1>
           <p className="mt-1 text-[12px] text-faint">
             Synced from YouTube Music. Everything here is available in filters and playback queues.
           </p>

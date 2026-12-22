@@ -36,7 +36,8 @@ const api: AppApi = {
     signOut: () => ipcRenderer.invoke(IPC.authSignOut)
   },
   playback: {
-    resolve: (videoId) => ipcRenderer.invoke(IPC.playbackResolve, videoId)
+    resolve: (videoId) => ipcRenderer.invoke(IPC.playbackResolve, videoId),
+    prefetch: (videoId) => ipcRenderer.invoke(IPC.playbackPrefetch, videoId)
   },
   settings: {
     get: () => ipcRenderer.invoke(IPC.settingsGet),

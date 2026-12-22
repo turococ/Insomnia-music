@@ -138,7 +138,9 @@ export function LibraryGrid({ kind }: { kind: LibraryListKind }): React.JSX.Elem
   if (isError || !data) {
     return (
       <div className="rounded-3xl border border-line bg-surface p-8 text-center">
-        <h2 className="text-base font-semibold">Could not load your {labels.plural}</h2>
+        <h2 className="font-display text-[16px] font-bold tracking-[-0.01em]">
+          Could not load your {labels.plural}
+        </h2>
         <p className="mx-auto mt-2 max-w-sm text-[12px] leading-relaxed text-muted">
           YouTube Music did not return this part of your library. Check your connection and try
           again.

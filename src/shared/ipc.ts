@@ -23,6 +23,7 @@ export const IPC = {
   authCancel: 'auth:cancel',
   authSignOut: 'auth:sign-out',
   playbackResolve: 'playback:resolve',
+  playbackPrefetch: 'playback:prefetch',
   settingsGet: 'settings:get',
   settingsUpdate: 'settings:update',
   settingsReset: 'settings:reset',

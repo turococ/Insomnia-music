@@ -13,15 +13,41 @@ import {
   Volume2,
   VolumeX
 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { cn } from '@renderer/lib/cn'
 import { formatTime, itemSubtitle, pickThumbnail } from '@renderer/lib/media'
+import { isViewTransitionActive, navigateWithViewTransition } from '@renderer/lib/viewTransition'
 import { useAuth } from '@renderer/features/auth/context'
 import { useLikes } from '@renderer/features/library/likes'
+import { SeekBar } from '@renderer/features/player/SeekBar'
 import { usePlayer } from '@renderer/features/player/store'
 
-export function PlayerBar(): React.JSX.Element {
+function PlayerBarShell({ children }: { children: React.ReactNode }): React.JSX.Element {
+  const [animateEnter] = useState(() => !isViewTransitionActive())
+
+  return (
+    <footer
+      className={cn(
+        'vt-player-shell relative z-20 h-[92px] shrink-0 overflow-hidden border-t border-line/80 bg-surface/95 backdrop-blur-xl',
+        animateEnter && 'player-bar-enter'
+      )}
+    >
+      <div
+        className={cn(
+          'grid h-[92px] grid-cols-[minmax(0,1fr)_minmax(360px,1.35fr)_minmax(0,1fr)] items-center gap-6 px-6',
+          animateEnter && 'player-bar-content'
+        )}
+      >
+        {children}
+      </div>
+    </footer>
+  )
+}
+
+export function PlayerBar(): React.JSX.Element | null {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const current = usePlayer((state) => state.current)
   const isPlaying = usePlayer((state) => state.isPlaying)
   const isLoading = usePlayer((state) => state.isLoading)
@@ -74,18 +100,22 @@ export function PlayerBar(): React.JSX.Element {
     void ensureLike(current.id, justSignedIn)
   }, [current, authenticated, ensureLike])
 
+  if (!current || pathname === '/now-playing') return null
+
   const cover = current ? pickThumbnail(current.thumbnails, 160) : undefined
   const RepeatIcon = repeat === 'one' ? Repeat1 : Repeat
+  const volumePercent = `${Math.round((muted ? 0 : volume) * 100)}%`
 
   return (
-    <footer className="relative z-20 grid h-[92px] shrink-0 grid-cols-[minmax(0,1fr)_minmax(360px,1.35fr)_minmax(0,1fr)] items-center gap-6 border-t border-line/80 bg-surface/85 px-6 backdrop-blur-xl">
+    <PlayerBarShell>
       <div className="flex min-w-0 items-center gap-3">
-        <Link
-          to="/now-playing"
+        <button
+          type="button"
+          onClick={() => navigateWithViewTransition(navigate, '/now-playing')}
           title="Open now playing"
-          className="flex min-w-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
+          className="flex min-w-0 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
         >
-          <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-line/70 bg-surface-2">
+          <div className="vt-player-cover relative size-14 shrink-0 overflow-hidden rounded-lg border border-line/70 bg-surface-2">
             {cover ? (
               <img src={cover} alt="" draggable={false} className="size-full object-cover" />
             ) : (
@@ -96,23 +126,26 @@ export function PlayerBar(): React.JSX.Element {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <div className="truncate text-[13px] font-medium text-ink">
+              <div className="vt-player-title truncate text-[13px] font-medium text-ink">
                 {current?.title ?? 'Nothing playing'}
               </div>
               {isLive && (
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-red-500/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest text-red-300">
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-red-500/15 px-1.5 py-0.5 font-display text-[8px] font-bold uppercase tracking-[0.08em] text-red-300">
                   <span className="size-1 rounded-full bg-red-400" />
                   Live
                 </span>
               )}
             </div>
             <div
-              className={cn('mt-0.5 truncate text-[11px]', error ? 'text-red-400' : 'text-faint')}
+              className={cn(
+                'vt-player-artist mt-0.5 truncate text-[11px]',
+                error ? 'text-red-400' : 'text-faint'
+              )}
             >
               {error ?? (current ? itemSubtitle(current) : 'Pick a track to start listening')}
             </div>
           </div>
-        </Link>
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -129,7 +162,7 @@ export function PlayerBar(): React.JSX.Element {
                 : 'Like (L)'
           }
           className={cn(
-            'ml-1 hidden size-8 shrink-0 place-items-center rounded-full transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-30 sm:grid',
+            'vt-player-like ml-1 hidden size-8 shrink-0 place-items-center rounded-full transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-30 sm:grid',
             liked ? 'text-accent' : 'text-faint hover:text-ink'
           )}
         >
@@ -145,7 +178,7 @@ export function PlayerBar(): React.JSX.Element {
             aria-label="Shuffle"
             title="Shuffle (S)"
             className={cn(
-              'grid size-8 place-items-center rounded-full transition hover:text-ink',
+              'vt-player-shuffle grid size-8 place-items-center rounded-full transition hover:text-ink',
               shuffle ? 'text-accent' : 'text-faint'
             )}
           >
@@ -158,7 +191,7 @@ export function PlayerBar(): React.JSX.Element {
             disabled={!current}
             aria-label="Previous"
             title="Previous (Shift+←)"
-            className="grid size-8 place-items-center rounded-full text-muted transition hover:text-ink disabled:opacity-30"
+            className="vt-player-prev grid size-8 place-items-center rounded-full text-muted transition hover:text-ink disabled:opacity-30"
           >
             <SkipBack className="size-[18px] fill-current" />
           </button>
@@ -169,7 +202,7 @@ export function PlayerBar(): React.JSX.Element {
             disabled={!current}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             title="Play / pause (Space)"
-            className="grid size-11 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_0_28px_-6px] shadow-accent/70 transition hover:scale-105 hover:bg-accent-soft disabled:opacity-40"
+            className="vt-player-play grid size-11 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_0_28px_-6px] shadow-accent/70 transition hover:scale-105 hover:bg-accent-soft disabled:opacity-40"
           >
             {isLoading ? (
               <Loader2 className="size-5 animate-spin" />
@@ -186,7 +219,7 @@ export function PlayerBar(): React.JSX.Element {
             disabled={!current}
             aria-label="Next"
             title="Next (Shift+→)"
-            className="grid size-8 place-items-center rounded-full text-muted transition hover:text-ink disabled:opacity-30"
+            className="vt-player-next grid size-8 place-items-center rounded-full text-muted transition hover:text-ink disabled:opacity-30"
           >
             <SkipForward className="size-[18px] fill-current" />
           </button>
@@ -197,7 +230,7 @@ export function PlayerBar(): React.JSX.Element {
             aria-label="Repeat"
             title="Repeat (R)"
             className={cn(
-              'grid size-8 place-items-center rounded-full transition hover:text-ink',
+              'vt-player-repeat grid size-8 place-items-center rounded-full transition hover:text-ink',
               repeat === 'off' ? 'text-faint' : 'text-accent'
             )}
           >
@@ -205,36 +238,33 @@ export function PlayerBar(): React.JSX.Element {
           </button>
         </div>
 
-        <div className="flex w-full max-w-[520px] items-center gap-2.5">
-          <span className="w-9 text-right text-[10px] tabular-nums text-faint">
+        <div className="vt-player-progress flex w-full max-w-[520px] items-center gap-2.5">
+          <span className="w-9 text-right font-mono text-[9px] tabular-nums text-faint">
             {isLive ? 'LIVE' : formatTime(progress)}
           </span>
-          <input
-            type="range"
-            min={0}
-            max={duration || 0}
-            step={0.1}
+          <SeekBar
             value={Math.min(progress, duration || 0)}
-            onChange={(event) => seek(Number(event.target.value))}
+            max={duration || 0}
             disabled={!current || !duration || isLive}
-            aria-label="Seek"
-            className="h-1 w-full cursor-pointer appearance-none rounded-full bg-surface-3 disabled:opacity-40 [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:shadow-[0_0_12px_color-mix(in_srgb,var(--color-accent)_55%,transparent)]"
+            playing={isPlaying && !isLoading}
+            onChange={seek}
           />
-          <span className="w-9 text-[10px] tabular-nums text-faint">
+          <span className="w-9 font-mono text-[9px] tabular-nums text-faint">
             {isLive ? '' : formatTime(duration)}
           </span>
         </div>
       </div>
 
       <div className="flex items-center justify-end gap-2">
-        <Link
-          to="/now-playing"
+        <button
+          type="button"
+          onClick={() => navigateWithViewTransition(navigate, '/now-playing')}
           aria-label="Open now playing"
           title="Open now playing"
           className="grid size-8 place-items-center rounded-full text-faint transition hover:bg-surface-2 hover:text-ink"
         >
           <Maximize2 className="size-[15px]" />
-        </Link>
+        </button>
         <button
           type="button"
           onClick={toggleQueue}
@@ -242,7 +272,7 @@ export function PlayerBar(): React.JSX.Element {
           aria-pressed={queueOpen}
           title="Queue (Q)"
           className={cn(
-            'grid size-8 place-items-center rounded-full transition',
+            'vt-player-queue grid size-8 place-items-center rounded-full transition',
             queueOpen ? 'bg-accent/10 text-accent' : 'text-faint hover:bg-surface-2 hover:text-ink'
           )}
         >
@@ -269,9 +299,10 @@ export function PlayerBar(): React.JSX.Element {
           value={muted ? 0 : volume}
           onChange={(event) => setVolume(Number(event.target.value))}
           aria-label="Volume"
-          className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-surface-3 [&::-webkit-slider-thumb]:size-2.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ink"
+          style={{ '--volume': volumePercent } as React.CSSProperties}
+          className="volume-slider w-24"
         />
       </div>
-    </footer>
+    </PlayerBarShell>
   )
 }

@@ -118,7 +118,7 @@ export function TrackContextMenu(): React.JSX.Element | null {
         'bg-surface/95 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl'
       )}
     >
-      <div className="truncate px-2.5 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">
+      <div className="truncate px-2.5 pb-1.5 pt-1 text-[11px] font-medium tracking-tight text-faint">
         {item.title}
       </div>
 

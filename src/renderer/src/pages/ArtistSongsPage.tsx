@@ -75,7 +75,9 @@ export function ArtistSongsPage(): React.JSX.Element {
       <div className="grid h-full place-items-center p-8">
         <div className="max-w-md rounded-3xl border border-line bg-surface p-8 text-center">
           <Disc3 className="mx-auto size-8 text-accent" />
-          <h2 className="mt-4 text-lg font-semibold">Could not load this artist</h2>
+          <h2 className="mt-4 font-display text-[18px] font-bold tracking-[-0.01em]">
+            Could not load this artist
+          </h2>
           <p className="mt-2 text-sm text-muted">
             YouTube Music did not return this artist. It may be unavailable in your region.
           </p>
@@ -170,11 +172,11 @@ export function ArtistSongsPage(): React.JSX.Element {
             </div>
 
             <div className="min-w-0 flex-1 pb-1">
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <div className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
                 <Disc3 className="size-3" />
                 Artist
               </div>
-              <h1 className="mt-2 text-[32px] font-semibold leading-tight tracking-[-0.04em] text-ink sm:text-[40px]">
+              <h1 className="mt-2 font-display text-[32px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[40px]">
                 All songs
               </h1>
               <p className="mt-2 text-[12px] text-faint">

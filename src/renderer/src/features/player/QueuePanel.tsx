@@ -18,7 +18,9 @@ function AutoplayToggle(): React.JSX.Element {
       className="flex w-full items-center justify-between gap-3 text-left"
     >
       <div className="min-w-0">
-        <div className="text-[12px] font-medium text-ink">Autoplay</div>
+        <div className="font-display text-[11px] font-bold tracking-[-0.01em] text-ink">
+          Autoplay
+        </div>
         <div className="mt-0.5 text-[10px] leading-4 text-faint">
           Keep playing similar songs when the queue ends.
         </div>
@@ -89,7 +91,9 @@ export function QueuePanel(): React.JSX.Element {
     >
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line/60 px-4">
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold text-ink">Queue</div>
+          <div className="font-display text-[14px] font-bold tracking-[-0.01em] text-ink">
+            Queue
+          </div>
           <div className="mt-0.5 text-[10px] text-faint">
             {queue.length === 0
               ? 'Nothing queued'
@@ -123,7 +127,9 @@ export function QueuePanel(): React.JSX.Element {
               <ListMusic className="size-5" />
             </div>
             <div>
-              <div className="text-[12px] font-medium text-muted">Your queue is empty</div>
+              <div className="font-display text-[12px] font-bold tracking-[-0.01em] text-muted">
+                Your queue is empty
+              </div>
               <p className="mt-1 text-[10px] leading-4 text-faint">
                 Play a song or add tracks from any list to see them here.
               </p>

@@ -60,7 +60,9 @@ export function TrackList({
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">{title}</h2>
+          <h2 className="font-display text-[20px] font-bold tracking-[-0.02em] text-ink">
+            {title}
+          </h2>
           <p className="mt-0.5 text-[11px] text-faint">{countLabel}</p>
         </div>
         {action}
@@ -68,7 +70,7 @@ export function TrackList({
 
       {tracks.length > 0 ? (
         <div className="rounded-2xl border border-line/60 bg-surface/30 p-2">
-          <div className="hidden grid-cols-[28px_44px_minmax(0,2.2fr)_minmax(0,1.3fr)_64px_64px] items-center gap-3 px-3 pb-2 pt-1 text-[10px] uppercase tracking-[0.14em] text-faint sm:grid">
+          <div className="hidden grid-cols-[28px_44px_minmax(0,2.2fr)_minmax(0,1.3fr)_64px_64px] items-center gap-3 px-3 pb-2 pt-1 font-display text-[9px] font-bold uppercase tracking-[0.1em] text-faint sm:grid">
             <span>#</span>
             <span />
             <span>Title</span>

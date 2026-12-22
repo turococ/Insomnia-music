@@ -15,16 +15,20 @@ import {
   ScrollText,
   Shuffle,
   SkipBack,
-  SkipForward
+  SkipForward,
+  Volume2,
+  VolumeX
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@renderer/lib/cn'
 import { formatTime, itemSubtitle, pickThumbnail } from '@renderer/lib/media'
+import { navigateWithViewTransition } from '@renderer/lib/viewTransition'
 import { useAuth } from '@renderer/features/auth/context'
 import { useLikes } from '@renderer/features/library/likes'
 import { LyricsView } from '@renderer/features/player/LyricsView'
 import { useTrackMenu } from '@renderer/features/player/menu'
+import { SeekBar } from '@renderer/features/player/SeekBar'
 import { usePlayer } from '@renderer/features/player/store'
 
 function ActionButton({
@@ -32,13 +36,15 @@ function ActionButton({
   label,
   onClick,
   active,
-  disabled
+  disabled,
+  className
 }: {
   icon: typeof Heart
   label: string
   onClick: () => void
   active?: boolean
   disabled?: boolean
+  className?: string
 }): React.JSX.Element {
   return (
     <button
@@ -50,7 +56,8 @@ function ActionButton({
         'flex h-9 items-center gap-2 rounded-full border px-3.5 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40',
         active
           ? 'border-accent/35 bg-accent/10 text-accent'
-          : 'border-line/80 bg-surface/50 text-muted hover:border-line hover:bg-surface-2 hover:text-ink'
+          : 'border-line/80 bg-surface/50 text-muted hover:border-line hover:bg-surface-2 hover:text-ink',
+        className
       )}
     >
       <Icon className={cn('size-4', active && 'fill-current')} />
@@ -70,7 +77,11 @@ export function NowPlayingPage(): React.JSX.Element {
   const duration = usePlayer((state) => state.duration)
   const repeat = usePlayer((state) => state.repeat)
   const shuffle = usePlayer((state) => state.shuffle)
+  const volume = usePlayer((state) => state.volume)
+  const muted = usePlayer((state) => state.muted)
   const queueOpen = usePlayer((state) => state.queueOpen)
+  const setVolume = usePlayer((state) => state.setVolume)
+  const toggleMute = usePlayer((state) => state.toggleMute)
   const toggle = usePlayer((state) => state.toggle)
   const next = usePlayer((state) => state.next)
   const previous = usePlayer((state) => state.previous)
@@ -91,6 +102,7 @@ export function NowPlayingPage(): React.JSX.Element {
   const cover = current ? pickThumbnail(current.thumbnails, 640) : undefined
   const compactCover = current ? pickThumbnail(current.thumbnails, 160) : undefined
   const RepeatIcon = repeat === 'one' ? Repeat1 : Repeat
+  const volumePercent = `${Math.round((muted ? 0 : volume) * 100)}%`
 
   useEffect(() => {
     document.querySelector('main')?.scrollTo({ top: 0 })
@@ -99,7 +111,7 @@ export function NowPlayingPage(): React.JSX.Element {
   return (
     <div
       className={cn(
-        'relative flex flex-col overflow-hidden',
+        'vt-player-shell relative flex flex-col overflow-hidden',
         view === 'lyrics' ? 'h-full' : 'min-h-full'
       )}
     >
@@ -118,14 +130,14 @@ export function NowPlayingPage(): React.JSX.Element {
       <header className="relative flex h-16 shrink-0 items-center gap-3 px-8">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => navigateWithViewTransition(navigate, -1)}
           aria-label="Back"
           className="grid size-9 place-items-center rounded-full border border-line/70 bg-surface/50 text-muted transition hover:border-line hover:bg-surface-2 hover:text-ink"
         >
           <ArrowLeft className="size-4" />
         </button>
         <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
+          <div className="font-display text-[10px] font-bold uppercase tracking-[0.12em] text-faint">
             Now playing
           </div>
           <div className="truncate text-[12px] text-muted">
@@ -165,7 +177,7 @@ export function NowPlayingPage(): React.JSX.Element {
             aria-label="Queue"
             aria-pressed={queueOpen}
             className={cn(
-              'grid size-9 place-items-center rounded-full border transition',
+              'vt-player-queue grid size-9 place-items-center rounded-full border transition',
               queueOpen
                 ? 'border-accent/35 bg-accent/10 text-accent'
                 : 'border-line/70 bg-surface/50 text-muted hover:border-line hover:bg-surface-2 hover:text-ink'
@@ -182,7 +194,9 @@ export function NowPlayingPage(): React.JSX.Element {
             <Music2 className="size-7" />
           </div>
           <div>
-            <div className="text-lg font-semibold text-ink">Nothing playing yet</div>
+            <div className="font-display text-[18px] font-bold tracking-[-0.01em] text-ink">
+              Nothing playing yet
+            </div>
             <p className="mt-1 text-[12px] text-faint">
               Pick a track and its artwork and controls will appear here.
             </p>
@@ -245,7 +259,7 @@ export function NowPlayingPage(): React.JSX.Element {
             <div className="mx-auto w-full max-w-[380px]">
               <div
                 className={cn(
-                  'relative aspect-square overflow-hidden rounded-[28px] border border-line/70 bg-surface-2',
+                  'vt-player-cover relative aspect-square overflow-hidden rounded-[28px] border border-line/70 bg-surface-2',
                   'shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]'
                 )}
               >
@@ -266,7 +280,7 @@ export function NowPlayingPage(): React.JSX.Element {
             </div>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <div className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
                 {isLive ? (
                   <>
                     <span className="size-1.5 animate-pulse rounded-full bg-red-400" />
@@ -291,11 +305,11 @@ export function NowPlayingPage(): React.JSX.Element {
                 )}
               </div>
 
-              <h1 className="mt-3 text-[clamp(28px,4vw,44px)] font-semibold leading-[1.08] tracking-tight text-ink">
+              <h1 className="vt-player-title mt-3 text-[clamp(28px,4vw,44px)] font-semibold leading-[1.08] tracking-tight text-ink">
                 {current.title}
               </h1>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+              <div className="vt-player-artist mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
                 {current.artists.map((artist, index) => (
                   <span
                     key={`${artist.id ?? artist.name}:${index}`}
@@ -349,6 +363,7 @@ export function NowPlayingPage(): React.JSX.Element {
                   label={liked ? 'Liked' : 'Like'}
                   active={liked}
                   disabled={!authenticated || likePending}
+                  className="vt-player-like"
                   onClick={() => {
                     if (current) void toggleLiked(current)
                   }}
@@ -377,77 +392,102 @@ export function NowPlayingPage(): React.JSX.Element {
                 </button>
               </div>
 
-              <div className="mt-8">
-                <input
-                  type="range"
-                  min={0}
-                  max={duration || 0}
-                  step={0.1}
+              <div className="vt-player-progress mt-8">
+                <SeekBar
                   value={Math.min(progress, duration || 0)}
-                  onChange={(event) => seek(Number(event.target.value))}
+                  max={duration || 0}
                   disabled={!duration || isLive}
-                  aria-label="Seek"
-                  className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-surface-3 disabled:opacity-40 [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:shadow-[0_0_14px_color-mix(in_srgb,var(--color-accent)_55%,transparent)]"
+                  playing={isPlaying && !isLoading}
+                  onChange={seek}
                 />
-                <div className="mt-2 flex items-center justify-between text-[10px] tabular-nums text-faint">
+                <div className="mt-2 flex items-center justify-between font-mono text-[9px] tabular-nums text-faint">
                   <span>{isLive ? 'LIVE' : formatTime(progress)}</span>
                   <span>{isLive ? '' : formatTime(duration)}</span>
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center gap-5">
-                <button
-                  type="button"
-                  onClick={toggleShuffle}
-                  aria-label="Shuffle"
-                  className={cn(
-                    'grid size-9 place-items-center rounded-full transition hover:bg-surface-2',
-                    shuffle ? 'text-accent' : 'text-faint hover:text-ink'
-                  )}
-                >
-                  <Shuffle className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={previous}
-                  aria-label="Previous"
-                  className="grid size-11 place-items-center rounded-full text-ink transition hover:bg-surface-2"
-                >
-                  <SkipBack className="size-5 fill-current" />
-                </button>
-                <button
-                  type="button"
-                  onClick={toggle}
-                  aria-label={isPlaying ? 'Pause' : 'Play'}
-                  className="grid size-16 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_0_44px_-10px] shadow-accent/70 transition hover:scale-105 hover:bg-accent-soft"
-                >
-                  {isLoading ? (
-                    <Loader2 className="size-6 animate-spin" />
-                  ) : isPlaying ? (
-                    <Pause className="size-6 fill-current" />
-                  ) : (
-                    <Play className="ml-1 size-6 fill-current" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={next}
-                  aria-label="Next"
-                  className="grid size-11 place-items-center rounded-full text-ink transition hover:bg-surface-2"
-                >
-                  <SkipForward className="size-5 fill-current" />
-                </button>
-                <button
-                  type="button"
-                  onClick={cycleRepeat}
-                  aria-label="Repeat"
-                  className={cn(
-                    'grid size-9 place-items-center rounded-full transition hover:bg-surface-2',
-                    repeat === 'off' ? 'text-faint hover:text-ink' : 'text-accent'
-                  )}
-                >
-                  <RepeatIcon className="size-4" />
-                </button>
+              <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+                <div aria-hidden="true" />
+                <div className="flex items-center justify-center gap-5">
+                  <button
+                    type="button"
+                    onClick={toggleShuffle}
+                    aria-label="Shuffle"
+                    className={cn(
+                      'vt-player-shuffle grid size-9 place-items-center rounded-full transition hover:bg-surface-2',
+                      shuffle ? 'text-accent' : 'text-faint hover:text-ink'
+                    )}
+                  >
+                    <Shuffle className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={previous}
+                    aria-label="Previous"
+                    className="vt-player-prev grid size-11 place-items-center rounded-full text-ink transition hover:bg-surface-2"
+                  >
+                    <SkipBack className="size-5 fill-current" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggle}
+                    aria-label={isPlaying ? 'Pause' : 'Play'}
+                    className="vt-player-play grid size-16 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_0_44px_-10px] shadow-accent/70 transition hover:scale-105 hover:bg-accent-soft"
+                  >
+                    {isLoading ? (
+                      <Loader2 className="size-6 animate-spin" />
+                    ) : isPlaying ? (
+                      <Pause className="size-6 fill-current" />
+                    ) : (
+                      <Play className="ml-1 size-6 fill-current" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={next}
+                    aria-label="Next"
+                    className="vt-player-next grid size-11 place-items-center rounded-full text-ink transition hover:bg-surface-2"
+                  >
+                    <SkipForward className="size-5 fill-current" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={cycleRepeat}
+                    aria-label="Repeat"
+                    className={cn(
+                      'vt-player-repeat grid size-9 place-items-center rounded-full transition hover:bg-surface-2',
+                      repeat === 'off' ? 'text-faint hover:text-ink' : 'text-accent'
+                    )}
+                  >
+                    <RepeatIcon className="size-4" />
+                  </button>
+                </div>
+                <div className="flex items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    aria-label={muted ? 'Unmute' : 'Mute'}
+                    title={muted ? 'Unmute (M)' : 'Mute (M)'}
+                    className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink"
+                  >
+                    {muted || volume === 0 ? (
+                      <VolumeX className="size-4" />
+                    ) : (
+                      <Volume2 className="size-4" />
+                    )}
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={muted ? 0 : volume}
+                    onChange={(event) => setVolume(Number(event.target.value))}
+                    aria-label="Volume"
+                    style={{ '--volume': volumePercent } as React.CSSProperties}
+                    className="volume-slider w-24"
+                  />
+                </div>
               </div>
 
               <div className="mt-6 flex items-center gap-2 text-[10px] text-faint">

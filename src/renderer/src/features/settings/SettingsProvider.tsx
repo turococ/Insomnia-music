@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { AppSettings } from '@shared/types'
-import { DEFAULT_SETTINGS } from '@shared/settings'
+import { DEFAULT_SETTINGS, parseSeekBarStyle } from '@shared/settings'
 import { accentById, accents } from './accents'
 import { SettingsContext } from './context'
 
 const ACCENT_CACHE_KEY = 'insomnia:accent'
+const SEEK_STYLE_CACHE_KEY = 'insomnia:seek-bar-style'
 const CSS_CACHE_KEY = 'insomnia:custom-css'
 
 function errorMessage(error: unknown): string {
@@ -13,11 +14,13 @@ function errorMessage(error: unknown): string {
 
 function cachedSettings(): AppSettings {
   const cachedAccent = localStorage.getItem(ACCENT_CACHE_KEY)
+  const cachedSeekStyle = localStorage.getItem(SEEK_STYLE_CACHE_KEY)
   return {
     ...DEFAULT_SETTINGS,
     accent: accents.some((accent) => accent.id === cachedAccent)
       ? (cachedAccent as AppSettings['accent'])
       : DEFAULT_SETTINGS.accent,
+    seekBarStyle: parseSeekBarStyle(cachedSeekStyle) ?? DEFAULT_SETTINGS.seekBarStyle,
     customCss: localStorage.getItem(CSS_CACHE_KEY) ?? ''
   }
 }
@@ -57,6 +60,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }): R
     root.style.setProperty('--color-accent-ink', accent.ink)
     localStorage.setItem(ACCENT_CACHE_KEY, accent.id)
   }, [settings.accent])
+
+  useLayoutEffect(() => {
+    localStorage.setItem(SEEK_STYLE_CACHE_KEY, settings.seekBarStyle)
+  }, [settings.seekBarStyle])
 
   useLayoutEffect(() => {
     let style = document.getElementById('insomnia-user-css') as HTMLStyleElement | null

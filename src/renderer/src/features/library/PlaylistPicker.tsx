@@ -99,7 +99,9 @@ function PlaylistPickerDialog({ item }: { item: MediaItem }): React.JSX.Element 
             <ListMusic className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[15px] font-semibold text-ink">Add to playlist</h2>
+            <h2 className="font-display text-[15px] font-bold tracking-[-0.01em] text-ink">
+              Add to playlist
+            </h2>
             <p className="mt-0.5 truncate text-[11px] text-faint">{item.title}</p>
           </div>
           <button
@@ -157,7 +159,7 @@ function PlaylistPickerDialog({ item }: { item: MediaItem }): React.JSX.Element 
 
           {!isLoading && !isError && filtered.length === 0 && (
             <div className="px-3 py-8 text-center">
-              <p className="text-[12px] text-muted">
+              <p className="font-display text-[12px] font-bold tracking-[-0.01em] text-muted">
                 {playlists.length === 0
                   ? 'You have no editable playlists yet.'
                   : 'No playlists match your search.'}

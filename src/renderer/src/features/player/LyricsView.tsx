@@ -94,7 +94,9 @@ export function LyricsView({ track }: { track: MediaItem }): React.JSX.Element {
           <MicVocal className="size-5" />
         </div>
         <div>
-          <div className="text-[13px] font-medium text-muted">No lyrics found</div>
+          <div className="font-display text-[13px] font-bold tracking-[-0.01em] text-muted">
+            No lyrics found
+          </div>
           <p className="mt-1 text-[11px] leading-5 text-faint">
             {isError
               ? 'The lyrics service could not be reached.'
@@ -120,7 +122,9 @@ export function LyricsView({ track }: { track: MediaItem }): React.JSX.Element {
           <Disc3 className="size-5" />
         </div>
         <div>
-          <div className="text-[13px] font-medium text-muted">Instrumental track</div>
+          <div className="font-display text-[13px] font-bold tracking-[-0.01em] text-muted">
+            Instrumental track
+          </div>
           <p className="mt-1 text-[11px] text-faint">There are no lyrics for this one.</p>
         </div>
       </div>
@@ -132,11 +136,11 @@ export function LyricsView({ track }: { track: MediaItem }): React.JSX.Element {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
+        <div className="flex items-center gap-1.5 font-display text-[9px] font-bold uppercase tracking-[0.1em] text-faint">
           <AudioLines className={cn('size-3.5', synced ? 'text-accent' : 'text-faint')} />
           {synced ? 'Synced lyrics' : 'Lyrics'}
         </div>
-        <span className="rounded-full border border-line/70 bg-surface/50 px-2 py-0.5 text-[9px] font-medium uppercase tracking-wider text-faint">
+        <span className="rounded-full border border-line/70 bg-surface/50 px-2 py-0.5 font-display text-[9px] font-bold uppercase tracking-[0.08em] text-faint">
           {sourceBadge}
         </span>
       </div>

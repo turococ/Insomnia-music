@@ -27,7 +27,7 @@ export function MediaShelf({ title, items, onSelect, action }: MediaShelfProps):
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">{title}</h2>
+        <h2 className="font-display text-[20px] font-bold tracking-[-0.02em] text-ink">{title}</h2>
         <div className="flex items-center gap-1.5">
           {action}
           {tracks.length > 0 && (

@@ -1,7 +1,13 @@
 import { app } from 'electron'
 import Store from 'electron-store'
 import type { AppSettings } from '@shared/types'
-import { DEFAULT_SETTINGS, isAccentId, isAudioQuality } from '@shared/settings'
+import {
+  DEFAULT_SETTINGS,
+  isAccentId,
+  isAudioQuality,
+  isSeekBarStyle,
+  parseSeekBarStyle
+} from '@shared/settings'
 
 const MAX_CSS_LENGTH = 100_000
 
@@ -24,6 +30,7 @@ function sanitize(stored: Partial<AppSettings>): AppSettings {
       ? stored.audioQuality
       : DEFAULT_SETTINGS.audioQuality,
     accent: isAccentId(stored.accent) ? stored.accent : DEFAULT_SETTINGS.accent,
+    seekBarStyle: parseSeekBarStyle(stored.seekBarStyle) ?? DEFAULT_SETTINGS.seekBarStyle,
     customCss:
       typeof stored.customCss === 'string'
         ? stored.customCss.slice(0, MAX_CSS_LENGTH)
@@ -68,6 +75,11 @@ export function updateSettings(patch: unknown): AppSettings {
   if ('accent' in input) {
     if (!isAccentId(input.accent)) throw new Error('Invalid accent')
     next.accent = input.accent
+  }
+
+  if ('seekBarStyle' in input) {
+    if (!isSeekBarStyle(input.seekBarStyle)) throw new Error('Invalid seek bar style')
+    next.seekBarStyle = input.seekBarStyle
   }
 
   if ('customCss' in input) {

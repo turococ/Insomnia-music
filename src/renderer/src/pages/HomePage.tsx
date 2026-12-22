@@ -33,7 +33,7 @@ function QuickPick({
       type="button"
       onClick={() => onPlay(item)}
       className={cn(
-        'group flex min-w-0 items-center gap-3 rounded-xl p-2 text-left transition',
+        'group flex min-w-0 items-center gap-3 rounded-lg p-2 text-left transition',
         active ? 'bg-accent/[0.07]' : 'hover:bg-surface-2/80'
       )}
     >
@@ -98,7 +98,7 @@ function QuickPicks({
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">{title}</h2>
+        <h2 className="font-display text-[20px] font-bold tracking-[-0.02em] text-ink">{title}</h2>
         {tracks.length > 0 && (
           <button
             type="button"
@@ -211,7 +211,9 @@ export function HomePage(): React.JSX.Element {
       <div className="grid h-full place-items-center p-8">
         <div className="max-w-md rounded-3xl border border-line bg-surface p-8 text-center">
           <Sparkles className="mx-auto size-8 text-accent" />
-          <h2 className="mt-4 text-lg font-semibold">Could not load your home feed</h2>
+          <h2 className="mt-4 font-display text-[18px] font-bold tracking-[-0.01em]">
+            Could not load your home feed
+          </h2>
           <p className="mt-2 text-sm text-muted">
             YouTube Music did not return any sections. Check your connection and try again.
           </p>
@@ -232,16 +234,16 @@ export function HomePage(): React.JSX.Element {
       <div className="space-y-5">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+            <div className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
               <Sparkles className="size-3" />
               Home
             </div>
-            <h1 className="mt-1 text-[28px] font-semibold tracking-[-0.03em] text-ink">
+            <h1 className="mt-1 font-display text-[28px] font-bold tracking-[-0.02em] text-ink">
               {greetingFor(period)}
             </h1>
           </div>
           {isFetching && (
-            <div className="flex items-center gap-2 text-[10px] text-faint">
+            <div className="flex items-center gap-2 font-display text-[9px] font-bold uppercase tracking-[0.08em] text-faint">
               <span className="size-1.5 animate-pulse rounded-full bg-accent" />
               Updating
             </div>
@@ -292,9 +294,11 @@ export function HomePage(): React.JSX.Element {
         )}
 
         {sections.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-line p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-line p-10 text-center">
             <Sparkles className="mx-auto size-7 text-faint" />
-            <h2 className="mt-4 text-base font-semibold">Nothing here yet</h2>
+            <h2 className="mt-4 font-display text-[16px] font-bold tracking-[-0.01em]">
+              Nothing here yet
+            </h2>
             <p className="mt-2 text-sm text-muted">
               Try a different mood, or search for something to play.
             </p>

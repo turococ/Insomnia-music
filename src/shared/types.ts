@@ -190,11 +190,13 @@ export interface LyricsResult {
 }
 
 export type AudioQuality = 'best' | 'data-saver'
-export type AccentId = 'violet' | 'iris' | 'orchid' | 'cyan' | 'coral' | 'amber'
+export type AccentId = 'red' | 'violet' | 'iris' | 'orchid' | 'cyan' | 'coral' | 'amber' | 'gray'
+export type SeekBarStyle = 'minimal' | 'neon' | 'wave'
 
 export interface AppSettings {
   audioQuality: AudioQuality
   accent: AccentId
+  seekBarStyle: SeekBarStyle
   customCss: string
   closeToTray: boolean
   launchAtStartup: boolean
@@ -252,6 +254,7 @@ export interface AppApi {
   }
   playback: {
     resolve: (videoId: string) => Promise<PlaybackSource>
+    prefetch: (videoId: string) => Promise<void>
   }
   settings: {
     get: () => Promise<AppSettings>

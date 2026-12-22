@@ -13,7 +13,7 @@ import {
   Timer
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import type { AudioQuality, UpdateState } from '@shared/types'
+import type { AudioQuality, SeekBarStyle, UpdateState } from '@shared/types'
 import { cn } from '@renderer/lib/cn'
 import { usePlayer } from '@renderer/features/player/store'
 import { accents } from '@renderer/features/settings/accents'
@@ -29,6 +29,28 @@ const qualityOptions: Array<{ id: AudioQuality; label: string; description: stri
     id: 'data-saver',
     label: 'Data saver',
     description: 'Lowest bitrate stream. Noticeably lighter on mobile data.'
+  }
+]
+
+const seekBarOptions: Array<{
+  id: SeekBarStyle
+  label: string
+  description: string
+}> = [
+  {
+    id: 'minimal',
+    label: 'Minimal',
+    description: 'Ultra-thin line for a calmer look.'
+  },
+  {
+    id: 'neon',
+    label: 'Neon',
+    description: 'Glowing accent bar with a bright halo.'
+  },
+  {
+    id: 'wave',
+    label: 'Wave',
+    description: 'Animated wave along the played part of the bar.'
   }
 ]
 
@@ -82,7 +104,9 @@ function SettingRow({
   return (
     <div className="flex items-center justify-between gap-6 py-3.5">
       <div className="min-w-0">
-        <div className="text-[12px] font-medium text-ink">{title}</div>
+        <div className="font-display text-[11px] font-bold tracking-[-0.01em] text-ink">
+          {title}
+        </div>
         <div className="mt-0.5 text-[10px] leading-4 text-faint">{description}</div>
       </div>
       <div className="shrink-0">{children}</div>
@@ -159,10 +183,10 @@ function CustomCssSection({
   }, [css, initialCss, onSave])
 
   return (
-    <section className="rounded-3xl border border-line/80 bg-surface/70 p-6">
+    <section className="rounded-2xl border border-line/80 bg-surface/70 p-6">
       <div className="flex items-center gap-2">
         <Code2 className="size-4 text-accent" />
-        <h2 className="text-[14px] font-semibold">Custom CSS</h2>
+        <h2 className="font-display text-[14px] font-bold tracking-[-0.01em]">Custom CSS</h2>
       </div>
       <p className="mt-1 text-[11px] text-faint">
         Advanced escape hatch. Selectors are applied globally and saved to your settings.
@@ -176,7 +200,7 @@ function CustomCssSection({
       />
       <div className="mt-3 flex items-center justify-between text-[10px] text-faint">
         <span>Saved automatically</span>
-        <span className="font-mono">{css.length} chars</span>
+        <span className="font-mono tabular-nums">{css.length} chars</span>
       </div>
     </section>
   )
@@ -227,11 +251,11 @@ export function SettingsPage(): React.JSX.Element {
     <div className="space-y-8 p-8">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <div className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
             <SlidersHorizontal className="size-3" />
             Personalise
           </div>
-          <h1 className="mt-2 text-[30px] font-semibold tracking-[-0.03em]">Settings</h1>
+          <h1 className="mt-2 font-display text-[30px] font-bold tracking-[-0.02em]">Settings</h1>
           <p className="mt-1 text-[12px] text-faint">
             Playback, appearance and updates. Everything is stored locally.
           </p>
@@ -252,10 +276,10 @@ export function SettingsPage(): React.JSX.Element {
         </div>
       )}
 
-      <section className="rounded-3xl border border-line/80 bg-surface/70 p-6">
+      <section className="rounded-2xl border border-line/80 bg-surface/70 p-6">
         <div className="flex items-center gap-2">
           <Palette className="size-4 text-accent" />
-          <h2 className="text-[14px] font-semibold">Accent colour</h2>
+          <h2 className="font-display text-[14px] font-bold tracking-[-0.01em]">Accent colour</h2>
         </div>
         <p className="mt-1 text-[11px] text-faint">Applied instantly across the whole interface.</p>
 
@@ -291,7 +315,7 @@ export function SettingsPage(): React.JSX.Element {
               <Sparkles className="size-4" />
             </div>
             <div>
-              <div className="text-[12px] font-medium">Preview</div>
+              <div className="font-display text-[12px] font-bold tracking-[-0.01em]">Preview</div>
               <div className="text-[10px] text-faint">This is how accent elements will look.</div>
             </div>
             <button
@@ -308,10 +332,59 @@ export function SettingsPage(): React.JSX.Element {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-line/80 bg-surface/70 p-6">
+      <section className="rounded-2xl border border-line/80 bg-surface/70 p-6">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal className="size-4 text-accent" />
+          <h2 className="font-display text-[14px] font-bold tracking-[-0.01em]">Playback bar</h2>
+        </div>
+        <p className="mt-1 text-[11px] text-faint">
+          Choose how the progress bar looks in the player and the mini player.
+        </p>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {seekBarOptions.map((option) => {
+            const selected = option.id === settings.seekBarStyle
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => void update({ seekBarStyle: option.id })}
+                aria-pressed={selected}
+                className={cn(
+                  'rounded-2xl border p-4 text-left transition',
+                  selected
+                    ? 'border-accent/40 bg-accent/10'
+                    : 'border-line bg-surface-2/60 hover:border-line/80 hover:bg-surface-2'
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={cn(
+                      'font-display text-[12px] font-bold tracking-[-0.01em]',
+                      selected ? 'text-ink' : 'text-muted'
+                    )}
+                  >
+                    {option.label}
+                  </span>
+                  {selected && <Check className="size-3.5 text-accent" strokeWidth={3} />}
+                </div>
+                <div className="mt-4 py-2">
+                  <div className={cn('seek-preview', `seek-preview-${option.id}`)}>
+                    <span className="seek-preview-fill" />
+                    <span className="seek-preview-thumb" />
+                  </div>
+                </div>
+                <p className="mt-2 text-[10px] leading-4 text-faint">{option.description}</p>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line/80 bg-surface/70 p-6">
         <div className="flex items-center gap-2">
           <Timer className="size-4 text-accent" />
-          <h2 className="text-[14px] font-semibold">Playback</h2>
+          <h2 className="font-display text-[14px] font-bold tracking-[-0.01em]">Playback</h2>
         </div>
 
         <div className="mt-2 divide-y divide-line/60">
@@ -347,10 +420,10 @@ export function SettingsPage(): React.JSX.Element {
         </p>
       </section>
 
-      <section className="rounded-3xl border border-line/80 bg-surface/70 p-6">
+      <section className="rounded-2xl border border-line/80 bg-surface/70 p-6">
         <div className="flex items-center gap-2">
           <Power className="size-4 text-accent" />
-          <h2 className="text-[14px] font-semibold">App behaviour</h2>
+          <h2 className="font-display text-[14px] font-bold tracking-[-0.01em]">App behaviour</h2>
         </div>
 
         <div className="mt-2 divide-y divide-line/60">
@@ -383,10 +456,10 @@ export function SettingsPage(): React.JSX.Element {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-line/80 bg-surface/70 p-6">
+      <section className="rounded-2xl border border-line/80 bg-surface/70 p-6">
         <div className="flex items-center gap-2">
           <ArrowDownToLine className="size-4 text-accent" />
-          <h2 className="text-[14px] font-semibold">Updates</h2>
+          <h2 className="font-display text-[14px] font-bold tracking-[-0.01em]">Updates</h2>
           <span className="ml-auto rounded-full border border-line/70 bg-surface-2 px-2 py-0.5 text-[10px] text-muted">
             v{version || '—'}
           </span>

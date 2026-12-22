@@ -61,12 +61,73 @@ let mediaSessionReady = false
 let extensionTask: Promise<void> | null = null
 let extensionRevision = -1
 let queueRevision = 0
+let shuffleNextIndex: number | null = null
+let prefetchTimer: ReturnType<typeof setTimeout> | null = null
 
 const QUEUE_AHEAD_THRESHOLD = 4
 const MAX_QUEUE_LENGTH = 500
+const PREFETCH_AHEAD = 2
+const PREFETCH_DEBOUNCE_MS = 350
 
 function isPlayable(item: MediaItem): boolean {
   return item.kind === 'song' || item.kind === 'video'
+}
+
+function randomQueueIndex(current: number, length: number): number {
+  let index = current
+  while (index === current) index = Math.floor(Math.random() * length)
+  return index
+}
+
+/**
+ * Resolves and buffers the next tracks while the current one is playing, so
+ * pressing next (or the track ending) starts almost instantly.
+ */
+function schedulePrefetchAhead(): void {
+  if (prefetchTimer) clearTimeout(prefetchTimer)
+  prefetchTimer = setTimeout(() => {
+    prefetchTimer = null
+    prefetchUpcoming()
+  }, PREFETCH_DEBOUNCE_MS)
+}
+
+function prefetchUpcoming(): void {
+  const state = usePlayer.getState()
+  if (!state.current || state.queue.length === 0 || state.repeat === 'one') {
+    shuffleNextIndex = null
+    return
+  }
+
+  const targets: MediaItem[] = []
+
+  if (state.shuffle && state.queue.length > 1) {
+    // Keep the shuffled pick stable so `next` plays the track we warmed.
+    if (
+      shuffleNextIndex === null ||
+      shuffleNextIndex === state.queueIndex ||
+      shuffleNextIndex < 0 ||
+      shuffleNextIndex >= state.queue.length
+    ) {
+      shuffleNextIndex = randomQueueIndex(state.queueIndex, state.queue.length)
+    }
+    const item = state.queue[shuffleNextIndex]
+    if (item && isPlayable(item) && item.id !== state.current.id) targets.push(item)
+  } else {
+    shuffleNextIndex = null
+    for (let offset = 1; offset <= PREFETCH_AHEAD; offset += 1) {
+      let index = state.queueIndex + offset
+      if (index >= state.queue.length) {
+        if (state.repeat !== 'all') break
+        index %= state.queue.length
+      }
+      const item = state.queue[index]
+      if (item && isPlayable(item) && item.id !== state.current.id) targets.push(item)
+    }
+  }
+
+  for (const track of targets) {
+    void window.api.playback.prefetch(track.id).catch(() => undefined)
+  }
 }
 
 function formatError(error: unknown): string {
@@ -168,7 +229,15 @@ function getAudio(): HTMLAudioElement {
   })
 
   audio.addEventListener('pause', () => {
-    usePlayer.setState({ isPlaying: false })
+    if (audio) {
+      const state = usePlayer.getState()
+      usePlayer.setState({
+        isPlaying: false,
+        progress: state.isLive ? 0 : audio.currentTime
+      })
+    } else {
+      usePlayer.setState({ isPlaying: false })
+    }
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'
   })
 
@@ -193,6 +262,10 @@ function getAudio(): HTMLAudioElement {
     Object.assign(window, { __insomniaAudio: audio })
   }
   return audio
+}
+
+export function getPlaybackTime(): number {
+  return audio && Number.isFinite(audio.currentTime) ? audio.currentTime : 0
 }
 
 function stopPlayback(): void {
@@ -263,6 +336,7 @@ export const usePlayer = create<PlayerState>()(
           await player.play()
           updateMediaSession(track)
           set({ isPlaying: true })
+          schedulePrefetchAhead()
         } catch (error) {
           set({
             error: formatError(error),
@@ -284,6 +358,7 @@ export const usePlayer = create<PlayerState>()(
         if (playable.length === 0) return false
 
         set({ queue: [...queue, ...playable] })
+        schedulePrefetchAhead()
         return true
       },
 
@@ -299,6 +374,7 @@ export const usePlayer = create<PlayerState>()(
         const nextQueue = [...queue]
         nextQueue.splice(Math.max(0, queueIndex) + 1, 0, track)
         set({ queue: nextQueue })
+        schedulePrefetchAhead()
       },
 
       addToQueue: (track) => {
@@ -311,6 +387,7 @@ export const usePlayer = create<PlayerState>()(
         }
 
         set({ queue: [...queue, track] })
+        schedulePrefetchAhead()
       },
 
       removeFromQueue: (index) => {
@@ -345,6 +422,7 @@ export const usePlayer = create<PlayerState>()(
           queue: queue.filter((_, position) => position !== index),
           queueIndex: index < queueIndex ? queueIndex - 1 : queueIndex
         })
+        schedulePrefetchAhead()
       },
 
       clearQueue: () => {
@@ -356,6 +434,7 @@ export const usePlayer = create<PlayerState>()(
           queueSource: null,
           radioSession: null
         })
+        schedulePrefetchAhead()
       },
 
       moveInQueue: (from, to) => {
@@ -377,6 +456,7 @@ export const usePlayer = create<PlayerState>()(
         }
 
         set({ queue: nextQueue, queueIndex: nextIndex })
+        schedulePrefetchAhead()
       },
 
       jumpTo: (index) => {
@@ -450,8 +530,13 @@ export const usePlayer = create<PlayerState>()(
         }
 
         if (shuffle && queue.length > 1) {
-          let index = queueIndex
-          while (index === queueIndex) index = Math.floor(Math.random() * queue.length)
+          const index =
+            shuffleNextIndex !== null &&
+            shuffleNextIndex !== queueIndex &&
+            shuffleNextIndex >= 0 &&
+            shuffleNextIndex < queue.length
+              ? shuffleNextIndex
+              : randomQueueIndex(queueIndex, queue.length)
           void get().playQueue(queue, index, queueSource, radioSession)
           return
         }
@@ -532,12 +617,18 @@ export const usePlayer = create<PlayerState>()(
         set({ muted: player.muted })
       },
 
-      toggleShuffle: () => set((state) => ({ shuffle: !state.shuffle })),
+      toggleShuffle: () => {
+        set((state) => ({ shuffle: !state.shuffle }))
+        shuffleNextIndex = null
+        schedulePrefetchAhead()
+      },
 
-      cycleRepeat: () =>
+      cycleRepeat: () => {
         set((state) => ({
           repeat: state.repeat === 'off' ? 'all' : state.repeat === 'all' ? 'one' : 'off'
-        })),
+        }))
+        schedulePrefetchAhead()
+      },
 
       clearError: () => set({ error: null })
     }),
@@ -662,6 +753,7 @@ function appendFreshTracks(fresh: MediaItem[]): void {
   }
 
   usePlayer.setState({ queue: next, queueIndex: index })
+  schedulePrefetchAhead()
 }
 
 if (import.meta.env.DEV) {

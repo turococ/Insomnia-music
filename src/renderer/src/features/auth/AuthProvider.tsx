@@ -124,7 +124,9 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
         <div className="fixed right-6 top-20 z-50 flex max-w-sm items-start gap-3 rounded-2xl border border-red-400/20 bg-[#251215]/95 p-4 text-red-100 shadow-2xl shadow-black/40 backdrop-blur">
           <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-300" />
           <div className="min-w-0 flex-1">
-            <div className="text-[12px] font-semibold">Account connection failed</div>
+            <div className="font-display text-[12px] font-bold tracking-[-0.01em]">
+              Account connection failed
+            </div>
             <p className="mt-1 text-[11px] leading-relaxed text-red-200/75">{error}</p>
           </div>
           <button

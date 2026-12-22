@@ -140,7 +140,7 @@ function SearchSectionHeader({
   return (
     <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">{title}</h2>
+        <h2 className="font-display text-[20px] font-bold tracking-[-0.02em] text-ink">{title}</h2>
         {meta && <p className="mt-0.5 text-[11px] text-faint">{meta}</p>}
       </div>
       {onSeeAll && <SeeAllButton onClick={onSeeAll} />}
@@ -241,7 +241,9 @@ function TopResultCard({
 
   return (
     <section>
-      <h2 className="mb-3 text-[20px] font-semibold tracking-[-0.02em] text-ink">Top result</h2>
+      <h2 className="mb-3 font-display text-[20px] font-bold tracking-[-0.02em] text-ink">
+        Top result
+      </h2>
       <div className="rounded-3xl border border-line/60 bg-surface/30 p-4 transition hover:border-line hover:bg-surface/40 sm:p-5">
         <div
           className={cn(
@@ -286,7 +288,7 @@ function TopResultCard({
             </button>
 
             <div className="min-w-0 flex-1">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <div className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
                 {label}
               </div>
               <button
@@ -362,10 +364,12 @@ function TopResultCard({
           {hasTracks && (
             <div className="border-t border-line/40 pt-4 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
               <div className="mb-2 flex items-center justify-between gap-3 px-1.5">
-                <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">
+                <h3 className="font-display text-[9px] font-bold uppercase tracking-[0.1em] text-faint">
                   Popular tracks
                 </h3>
-                <span className="text-[10px] text-faint">Top {tracks.length}</span>
+                <span className="font-mono text-[9px] font-semibold tabular-nums text-faint">
+                  Top {tracks.length}
+                </span>
               </div>
               <div className="space-y-0.5">
                 {tracks.map((track, index) => (
@@ -458,7 +462,9 @@ export function SearchPage(): React.JSX.Element {
           <div className="mx-auto grid size-16 place-items-center rounded-3xl border border-line bg-surface-2 text-accent">
             <Disc3 className="size-7" />
           </div>
-          <h1 className="mt-5 text-2xl font-semibold tracking-tight">Find something to play</h1>
+          <h1 className="mt-5 font-display text-[22px] font-bold tracking-[-0.02em]">
+            Find something to play
+          </h1>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
             Search across songs, albums, playlists and artists. Your queue is built from the results
             automatically.
@@ -484,7 +490,7 @@ export function SearchPage(): React.JSX.Element {
     <div className="space-y-8 p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <div className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
             <Sparkles className="size-3" />
             Search
           </div>
@@ -550,7 +556,9 @@ export function SearchPage(): React.JSX.Element {
       {!isLoading && !initialError && resultCount === 0 && (
         <div className="rounded-3xl border border-line bg-surface p-10 text-center">
           <SearchX className="mx-auto size-7 text-faint" />
-          <h2 className="mt-4 text-lg font-semibold">Nothing found</h2>
+          <h2 className="mt-4 font-display text-[18px] font-bold tracking-[-0.01em]">
+            Nothing found
+          </h2>
           <p className="mt-2 text-sm text-muted">
             Try a different spelling, or search for a song, artist or album.
           </p>

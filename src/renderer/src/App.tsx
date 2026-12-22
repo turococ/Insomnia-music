@@ -55,11 +55,11 @@ function App(): React.JSX.Element {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-canvas text-ink">
+      <TitleBar />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         <div className="relative flex min-w-0 flex-1 flex-col">
           <div className="app-glow pointer-events-none absolute inset-x-0 top-0 h-64" />
-          <TitleBar />
           <main ref={setScrollElement} className="relative min-h-0 flex-1 overflow-y-auto">
             <MainScrollProvider value={scrollElement}>
               <Routes>
