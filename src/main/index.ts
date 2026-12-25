@@ -5,6 +5,7 @@ import { IPC } from '@shared/ipc'
 import type { PlayerCommand } from '@shared/types'
 import icon from '../../resources/icon.png?asset'
 import trayIcon from '../../resources/tray.png?asset'
+import { configureDiscordPresence, shutdownDiscordPresence } from './discord-presence'
 import { registerIpc } from './ipc'
 import { migrateLegacyProfile } from './migrate'
 import { applyStoredSettings, getSettings, startsHidden } from './settings'
@@ -131,6 +132,7 @@ if (!gotLock) {
 
   app.on('before-quit', () => {
     quitting = true
+    shutdownDiscordPresence()
   })
 
   app.whenReady().then(() => {
@@ -141,6 +143,8 @@ if (!gotLock) {
     })
 
     applyStoredSettings()
+    const settings = getSettings()
+    configureDiscordPresence(settings.discordPresence, settings.discordClientId)
     initUpdater()
     registerIpc()
     createTray()

@@ -1,34 +1,14 @@
-import { MoonStar, Search, Sun, Sunrise, Sunset } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { cn } from '@renderer/lib/cn'
-import { greetingFor, useDayPeriod, type DayPeriod } from '@renderer/lib/timeOfDay'
 import { WindowControls } from './WindowControls'
 
-const periodIcons: Record<DayPeriod, typeof Sun> = {
-  night: MoonStar,
-  morning: Sunrise,
-  afternoon: Sun,
-  evening: Sunset
-}
-
 function BrandMark(): React.JSX.Element {
-  const period = useDayPeriod()
-  const PeriodIcon = periodIcons[period]
-  const periodLabel = greetingFor(period)
-
   return (
-    <div className="flex items-center gap-2.5" title={`${periodLabel} · INSOMNIA`}>
-      <div className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-accent/70 bg-accent text-accent-ink">
-        <PeriodIcon key={period} className="period-icon size-4" strokeWidth={2.5} />
-      </div>
-      <div className="flex items-center gap-2 whitespace-nowrap font-mono text-[14px] font-bold tracking-[0.12em]">
-        <span>INSOMNIA</span>
-        <span className="rounded-sm border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-accent">
-          beta
-        </span>
-      </div>
-    </div>
+    <span className="select-none whitespace-nowrap font-mono text-[14px] font-bold tracking-[0.12em]">
+      INSOMNIA
+    </span>
   )
 }
 
@@ -81,7 +61,7 @@ export function TitleBar(): React.JSX.Element {
   const isMac = window.electron.process.platform === 'darwin'
 
   return (
-    <header className="drag-region relative flex h-12 shrink-0 items-center border-b border-line/50">
+    <header className="drag-region relative flex h-12 shrink-0 items-center">
       <div className={cn('flex items-center', isMac ? 'pl-[78px]' : 'pl-4')}>
         <BrandMark />
       </div>

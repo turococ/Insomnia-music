@@ -20,7 +20,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   customCss: '',
   closeToTray: false,
   launchAtStartup: false,
-  autoUpdate: true
+  autoUpdate: true,
+  discordPresence: false,
+  discordClientId: ''
 }
 
 export function isAccentId(value: unknown): value is AccentId {

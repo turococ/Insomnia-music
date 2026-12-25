@@ -5,6 +5,7 @@ import { Sidebar } from './components/Sidebar'
 import { TitleBar } from './components/TitleBar'
 import { PlayerBar } from './features/player/PlayerBar'
 import { PlayerHotkeys } from './features/player/PlayerHotkeys'
+import { DiscordPresenceBridge } from './features/presence/DiscordPresenceBridge'
 import { QueuePanel } from './features/player/QueuePanel'
 import { TrackContextMenu } from './features/player/TrackContextMenu'
 import { PlaylistPicker } from './features/library/PlaylistPicker'
@@ -58,7 +59,7 @@ function App(): React.JSX.Element {
       <TitleBar />
       <div className="flex min-h-0 flex-1">
         <Sidebar />
-        <div className="relative flex min-w-0 flex-1 flex-col">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-l-2xl border border-line/70 bg-surface">
           <div className="app-glow pointer-events-none absolute inset-x-0 top-0 h-64" />
           <main ref={setScrollElement} className="relative min-h-0 flex-1 overflow-y-auto">
             <MainScrollProvider value={scrollElement}>
@@ -83,6 +84,7 @@ function App(): React.JSX.Element {
       <PlaylistPicker />
       <Toaster />
       <PlayerHotkeys />
+      <DiscordPresenceBridge />
     </div>
   )
 }

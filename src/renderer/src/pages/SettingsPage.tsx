@@ -2,7 +2,9 @@ import {
   ArrowDownToLine,
   Check,
   Code2,
+  ExternalLink,
   Loader2,
+  MessageCircle,
   Palette,
   PanelBottom,
   Power,
@@ -13,7 +15,7 @@ import {
   Timer
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import type { AudioQuality, SeekBarStyle, UpdateState } from '@shared/types'
+import type { AudioQuality, DiscordPresenceStatus, SeekBarStyle, UpdateState } from '@shared/types'
 import { cn } from '@renderer/lib/cn'
 import { usePlayer } from '@renderer/features/player/store'
 import { accents } from '@renderer/features/settings/accents'
@@ -167,6 +169,56 @@ function useUpdater(): {
   return { state, check, download, install }
 }
 
+function useDiscordStatus(): DiscordPresenceStatus {
+  const [status, setStatus] = useState<DiscordPresenceStatus>({ state: 'disabled' })
+
+  useEffect(() => {
+    let cancelled = false
+
+    window.api.presence
+      .status()
+      .then((next) => {
+        if (!cancelled) setStatus(next)
+      })
+      .catch(() => undefined)
+
+    const unsubscribe = window.api.presence.onStatus((next) => setStatus(next))
+    return () => {
+      cancelled = true
+      unsubscribe()
+    }
+  }, [])
+
+  return status
+}
+
+function discordStatusInfo(
+  status: DiscordPresenceStatus,
+  enabled: boolean,
+  hasClientId: boolean
+): { dot: string; text: string } {
+  if (!enabled) return { dot: 'bg-faint', text: 'Off' }
+  if (!hasClientId) {
+    return { dot: 'bg-amber-400', text: 'Paste your Discord Application ID to connect.' }
+  }
+
+  switch (status.state) {
+    case 'connected':
+      return { dot: 'bg-emerald-400', text: 'Connected to Discord.' }
+    case 'connecting':
+      return { dot: 'bg-amber-400', text: 'Connecting to Discord…' }
+    case 'unavailable':
+      return {
+        dot: 'bg-amber-400',
+        text: 'Discord is not running. Insomnia will connect when Discord starts.'
+      }
+    case 'error':
+      return { dot: 'bg-red-400', text: status.message ?? 'Discord rejected the connection.' }
+    default:
+      return { dot: 'bg-faint', text: 'Off' }
+  }
+}
+
 function CustomCssSection({
   initialCss,
   onSave
@@ -211,6 +263,7 @@ export function SettingsPage(): React.JSX.Element {
   const autoplay = usePlayer((state) => state.autoplay)
   const setAutoplay = usePlayer((state) => state.setAutoplay)
   const { state: updateState, check, download, install } = useUpdater()
+  const discordStatus = useDiscordStatus()
   const [version, setVersion] = useState('')
   const [cssKey, setCssKey] = useState(0)
 
@@ -246,6 +299,11 @@ export function SettingsPage(): React.JSX.Element {
 
   const quality = qualityOptions.find((option) => option.id === settings.audioQuality)
   const busy = updateState.status === 'checking' || updateState.status === 'downloading'
+  const discordInfo = discordStatusInfo(
+    discordStatus,
+    settings.discordPresence,
+    settings.discordClientId.length > 0
+  )
 
   return (
     <div className="space-y-8 p-8">
@@ -418,6 +476,74 @@ export function SettingsPage(): React.JSX.Element {
         <p className="mt-3 text-[10px] text-faint">
           Quality changes apply to the next track you play.
         </p>
+      </section>
+
+      <section className="rounded-2xl border border-line/80 bg-surface/70 p-6">
+        <div className="flex items-center gap-2">
+          <MessageCircle className="size-4 text-accent" />
+          <h2 className="font-display text-[14px] font-bold tracking-[-0.01em]">
+            Discord Rich Presence
+          </h2>
+        </div>
+        <p className="mt-1 text-[11px] text-faint">
+          Show the track you are listening to on your Discord profile.
+        </p>
+
+        <div className="mt-2 divide-y divide-line/60">
+          <SettingRow
+            title="Show on Discord"
+            description="Shares the track title, artist and artwork while Insomnia is running."
+          >
+            <Toggle
+              checked={settings.discordPresence}
+              onChange={(discordPresence) => void update({ discordPresence })}
+              label="Discord Rich Presence"
+            />
+          </SettingRow>
+
+          <div className="py-3.5">
+            <label
+              htmlFor="discord-client-id"
+              className="font-display text-[11px] font-bold tracking-[-0.01em] text-ink"
+            >
+              Discord Application ID
+            </label>
+            <p className="mt-0.5 text-[10px] leading-4 text-faint">
+              Discord requires an application ID for Rich Presence. Create a free application in the
+              developer portal and paste its Application ID here — no assets or setup are needed.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <input
+                id="discord-client-id"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                spellCheck={false}
+                value={settings.discordClientId}
+                onChange={(event) =>
+                  void update({
+                    discordClientId: event.target.value.replace(/\D/g, '').slice(0, 25)
+                  })
+                }
+                placeholder="123456789012345678"
+                className="w-64 rounded-xl border border-line bg-canvas/70 px-3.5 py-2 font-mono text-[12px] text-ink outline-none transition placeholder:text-faint focus:border-accent/40"
+              />
+              <a
+                href="https://discord.com/developers/applications"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 rounded-full border border-line bg-surface-2/60 px-3.5 py-2 text-[11px] font-medium text-muted transition hover:text-ink"
+              >
+                Open Developer Portal
+                <ExternalLink className="size-3" />
+              </a>
+            </div>
+            <div className="mt-2.5 flex items-center gap-2 text-[10px] text-faint">
+              <span className={cn('size-1.5 rounded-full', discordInfo.dot)} />
+              {discordInfo.text}
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="rounded-2xl border border-line/80 bg-surface/70 p-6">

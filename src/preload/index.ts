@@ -44,6 +44,16 @@ const api: AppApi = {
     update: (patch) => ipcRenderer.invoke(IPC.settingsUpdate, patch),
     reset: () => ipcRenderer.invoke(IPC.settingsReset)
   },
+  presence: {
+    update: (track) => ipcRenderer.send(IPC.presenceUpdate, track),
+    status: () => ipcRenderer.invoke(IPC.presenceStatus),
+    onStatus: (callback) => {
+      const listener = (_event: IpcRendererEvent, status: Parameters<typeof callback>[0]): void =>
+        callback(status)
+      ipcRenderer.on(IPC.presenceStatusChanged, listener)
+      return () => ipcRenderer.removeListener(IPC.presenceStatusChanged, listener)
+    }
+  },
   app: {
     version: () => ipcRenderer.invoke(IPC.appVersion),
     onPlayerCommand: (callback) => {

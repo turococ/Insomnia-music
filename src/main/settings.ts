@@ -42,7 +42,15 @@ function sanitize(stored: Partial<AppSettings>): AppSettings {
         ? stored.launchAtStartup
         : DEFAULT_SETTINGS.launchAtStartup,
     autoUpdate:
-      typeof stored.autoUpdate === 'boolean' ? stored.autoUpdate : DEFAULT_SETTINGS.autoUpdate
+      typeof stored.autoUpdate === 'boolean' ? stored.autoUpdate : DEFAULT_SETTINGS.autoUpdate,
+    discordPresence:
+      typeof stored.discordPresence === 'boolean'
+        ? stored.discordPresence
+        : DEFAULT_SETTINGS.discordPresence,
+    discordClientId:
+      typeof stored.discordClientId === 'string'
+        ? stored.discordClientId.replace(/\D/g, '').slice(0, 25)
+        : DEFAULT_SETTINGS.discordClientId
   }
 }
 
@@ -87,10 +95,15 @@ export function updateSettings(patch: unknown): AppSettings {
     next.customCss = input.customCss.slice(0, MAX_CSS_LENGTH)
   }
 
-  for (const key of ['closeToTray', 'launchAtStartup', 'autoUpdate'] as const) {
+  for (const key of ['closeToTray', 'launchAtStartup', 'autoUpdate', 'discordPresence'] as const) {
     if (!(key in input)) continue
     if (typeof input[key] !== 'boolean') throw new Error(`Invalid ${key} setting`)
     next[key] = input[key] as boolean
+  }
+
+  if ('discordClientId' in input) {
+    if (typeof input.discordClientId !== 'string') throw new Error('Invalid Discord client ID')
+    next.discordClientId = input.discordClientId.replace(/\D/g, '').slice(0, 25)
   }
 
   getStore().store = next

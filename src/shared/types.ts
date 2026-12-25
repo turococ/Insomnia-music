@@ -201,6 +201,27 @@ export interface AppSettings {
   closeToTray: boolean
   launchAtStartup: boolean
   autoUpdate: boolean
+  discordPresence: boolean
+  discordClientId: string
+}
+
+export interface DiscordPresenceTrack {
+  id: string
+  title: string
+  artist?: string
+  album?: string
+  thumbnail?: string
+  duration?: number
+  progress?: number
+  isPlaying: boolean
+  isLive?: boolean
+}
+
+export type DiscordPresenceState = 'disabled' | 'connecting' | 'connected' | 'unavailable' | 'error'
+
+export interface DiscordPresenceStatus {
+  state: DiscordPresenceState
+  message?: string
 }
 
 export type PlayerCommand = 'toggle' | 'next' | 'previous'
@@ -260,6 +281,11 @@ export interface AppApi {
     get: () => Promise<AppSettings>
     update: (patch: Partial<AppSettings>) => Promise<AppSettings>
     reset: () => Promise<AppSettings>
+  }
+  presence: {
+    update: (track: DiscordPresenceTrack | null) => void
+    status: () => Promise<DiscordPresenceStatus>
+    onStatus: (callback: (status: DiscordPresenceStatus) => void) => () => void
   }
   app: {
     version: () => Promise<string>

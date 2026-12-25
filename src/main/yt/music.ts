@@ -538,11 +538,8 @@ class MusicService {
       for (const section of feed.sections ?? []) {
         if (section.type === 'MusicTasteBuilderShelf') continue
 
-        const shelf = section as unknown as {
-          header?: { title?: { toString(): string } }
-          contents?: unknown[]
-        }
-        const title = shelf.header?.title?.toString() ?? ''
+        const shelf = section as MediaSection
+        const title = this.sectionTitle(section) ?? ''
         if (!title || seenTitles.has(title)) continue
 
         const seenItems = new Set<string>()

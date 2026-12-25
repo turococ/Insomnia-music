@@ -10,6 +10,11 @@ import type {
   SignInResult
 } from '@shared/types'
 import { authService } from './auth'
+import {
+  configureDiscordPresence,
+  getDiscordPresenceStatus,
+  updateDiscordPresence
+} from './discord-presence'
 import { mediaProxy } from './media-proxy'
 import { getSettings, resetSettings, updateSettings } from './settings'
 import { checkForUpdates, downloadUpdate, getUpdateState, installUpdate } from './updater'
@@ -258,6 +263,12 @@ export function registerIpc(): void {
     const previous = getSettings()
     const next = updateSettings(patch)
     if (next.audioQuality !== previous.audioQuality) musicService.clearSourceCache()
+    if (
+      next.discordPresence !== previous.discordPresence ||
+      next.discordClientId !== previous.discordClientId
+    ) {
+      configureDiscordPresence(next.discordPresence, next.discordClientId)
+    }
     return next
   })
 
@@ -265,8 +276,20 @@ export function registerIpc(): void {
     const previous = getSettings()
     const next = resetSettings()
     if (next.audioQuality !== previous.audioQuality) musicService.clearSourceCache()
+    if (
+      next.discordPresence !== previous.discordPresence ||
+      next.discordClientId !== previous.discordClientId
+    ) {
+      configureDiscordPresence(next.discordPresence, next.discordClientId)
+    }
     return next
   })
+
+  ipcMain.on(IPC.presenceUpdate, (_event, input: unknown) => {
+    updateDiscordPresence(input)
+  })
+
+  ipcMain.handle(IPC.presenceStatus, () => getDiscordPresenceStatus())
 
   ipcMain.handle(IPC.appVersion, () => app.getVersion())
 

@@ -83,7 +83,7 @@ export function QueuePanel(): React.JSX.Element {
       aria-hidden={!queueOpen}
       inert={!queueOpen}
       className={cn(
-        'fixed bottom-[92px] right-0 top-[72px] z-40 flex w-[340px] flex-col border-l border-line/80',
+        'fixed bottom-[92px] right-0 top-12 z-40 flex w-[340px] flex-col rounded-l-2xl',
         'bg-surface/95 shadow-[-28px_0_72px_-32px_rgba(0,0,0,0.85)] backdrop-blur-xl',
         'transition-transform duration-300 ease-out',
         queueOpen ? 'translate-x-0' : 'translate-x-full'

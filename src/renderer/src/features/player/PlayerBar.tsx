@@ -29,7 +29,7 @@ function PlayerBarShell({ children }: { children: React.ReactNode }): React.JSX.
   return (
     <footer
       className={cn(
-        'vt-player-shell relative z-20 h-[92px] shrink-0 overflow-hidden border-t border-line/80 bg-surface/95 backdrop-blur-xl',
+        'vt-player-shell relative z-20 h-[92px] shrink-0 overflow-hidden bg-surface/95 backdrop-blur-xl',
         animateEnter && 'player-bar-enter'
       )}
     >
